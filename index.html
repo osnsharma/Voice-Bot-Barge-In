@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voice Bot Barge-In</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Voice Bot<br>Barge-In</h1>
+    <p>Hear what happens when a caller interrupts a router troubleshooting reply and another audio chunk arrives late.</p>
+  </header>
+  <section aria-labelledby="replay">
+    <h2 id="replay">Replay controls</h2>
+    <div class="controls">
+      <button data-mode="baseline" data-count="1">Run baseline</button>
+      <button data-mode="fixed" data-count="1">Run fixed</button>
+      <button data-count="6">Compare · 3 each</button>
+      <button data-mic="true" data-mode="fixed" data-count="1">Try live mic</button>
+      <button id="stop" disabled>Stop</button>
+    </div>
+    <p>Replay injects “Wait, I already tried that.” at 1 second. Live mic starts after permission is granted. The follow-up is scripted in both modes.</p>
+    <p id="status" role="status">Ready.</p>
+  </section>
+  <section aria-labelledby="metrics">
+    <h2 id="metrics">Software timings</h2>
+    <p>Onset → confirmation measures detector delay. Confirmation → stop measures the time to issue the Web Audio stop command.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Mode</th><th>Onset → confirm</th><th>Confirm → stop</th><th>Stale starts</th><th>Scripted reply</th></tr></thead>
+      <tbody id="results"></tbody>
+    </table></div>
+    <p id="totals"></p>
+  </section>
+  <section aria-labelledby="timeline">
+    <h2 id="timeline">Event timeline</h2>
+    <ol id="events"></ol>
+  </section>
+</main>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>
