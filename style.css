@@ -16,3 +16,6 @@ table { width: 100%; text-align: left; border-collapse: collapse; }
 th, td { border-bottom: 1px solid #436457; padding: .5rem; }
 td, #events { font-variant-numeric: tabular-nums; }
 #events { padding-left: 1.5rem; line-height: 1.65; }
+#routed { list-style: none; padding: 0; line-height: 1.7; }
+#routed li { border-bottom: 1px solid #436457; padding: .4rem 0; }
+#routed b { color: #d2ff86; font-weight: 600; }

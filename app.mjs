@@ -1,9 +1,12 @@
 import { createPlayback, schedule, summarize } from './replay.mjs';
+import { route } from './intents.mjs';
 
 const status = document.querySelector('#status');
 const timeline = document.querySelector('#events');
 const results = document.querySelector('#results');
 const totals = document.querySelector('#totals');
+const routed = document.querySelector('#routed');
+const scriptedCaller = 'actually just remind me tonight';
 const runButtons = [...document.querySelectorAll('[data-count]')];
 const stopButton = document.querySelector('#stop');
 const fixtureNames = ['intro', 'queued', 'late', 'followup'];
@@ -20,6 +23,40 @@ function loadFixtures() {
     if (!buffer.length) throw new Error(`Empty audio fixture: ${name}`);
     return [name, buffer];
   })).then(Object.fromEntries);
+}
+
+function showRoute(heard, source) {
+  const { intent, reply } = route(heard);
+  const row = document.createElement('li');
+  const who = document.createElement('b');
+  who.textContent = `${source}: `;
+  row.append(who, `you said “${heard}” → agent says “${reply}” (intent: ${intent})`);
+  routed.append(row);
+}
+
+function showNote(text) {
+  const row = document.createElement('li');
+  row.textContent = text;
+  routed.append(row);
+}
+
+function listenOnce(signal) {
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) {
+    showNote('This browser has no speech recognition, so mic mode times the interruption without transcribing it. The routed reply above is from the scripted caller line.');
+    return;
+  }
+  const recognition = new Recognition();
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  recognition.onresult = event => {
+    const heard = event.results?.[0]?.[0]?.transcript?.trim();
+    if (heard) showRoute(heard, 'live mic');
+  };
+  recognition.onerror = () => showNote('The browser could not transcribe that, so this run only measured the interruption.');
+  signal.addEventListener('abort', () => { try { recognition.abort(); } catch { /* already stopped */ } }, { once: true });
+  try { recognition.start(); } catch { /* permission or support */ }
 }
 
 function monitorMic(stream, signal, onOnset, onConfirm) {
@@ -107,6 +144,7 @@ function runReplay({ mode, fixtures, stream, signal }) {
   emit(`run started · ${mode}${stream ? ' · live mic' : ' · replay'}`);
   signal.addEventListener('abort', abort, { once: true });
   if (stream) {
+    listenOnce(signal);
     arrival('intro');
     later(350, () => arrival('queued'));
     monitorMic(stream, signal, now => emit('speech onset', { id }, now), () => {
@@ -126,7 +164,10 @@ function runReplay({ mode, fixtures, stream, signal }) {
         if (action === 'chunk') arrival(name);
         else if (action === 'speech onset') emit(action, { id });
         else if (action === 'interruption confirmed') confirm();
-        else followup();
+        else {
+          followup();
+          showRoute(scriptedCaller, 'scripted caller line');
+        }
       });
     }
   }
@@ -148,6 +189,7 @@ async function run(button) {
   const { signal } = controller;
   let stream;
   results.replaceChildren();
+  routed.replaceChildren();
   timeline.replaceChildren();
   totals.textContent = '';
   runButtons.forEach(control => { control.disabled = true; });

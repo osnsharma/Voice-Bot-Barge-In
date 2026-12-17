@@ -75,7 +75,11 @@ starts at 5,100 ms. The caller cue is simulated rather than played through the
 speakers.
 
 **Try live mic** runs the fixed mode with a simple sustained-volume detector.
-Grant microphone permission and speak during the first reply. Headphones help
+Grant microphone permission and speak during the first reply. What you say is
+transcribed by the browser (Chrome's speech recognition, no key) and answered by
+the same intent router the terminal demo uses, so "where is my order" gets the
+order reply and "remind me at seven" gets the reminder. A browser without speech
+recognition says so and still times the interruption. Headphones help
 reduce bot audio leaking into the microphone. Echo, music, background voices,
 and other sustained sounds can cross the threshold. The browser processes
 microphone samples locally and releases the stream when the run ends or you
@@ -95,9 +99,11 @@ python3 -m unittest discover -s tests -t .
 node --test
 ```
 
-The Python suite covers the loop and the demo: 46 tests over the frame clock,
-the VAD guards, the turn policy, streaming synthesis, cancellation, and the
-barge-in narrative. The Node suite covers the replay timing of the browser demo.
+The Python suite covers the loop, the demo and the intent router: 56 tests over
+the frame clock, the VAD guards, the turn policy, streaming synthesis,
+cancellation, the barge-in narrative and the routing fixtures. The Node suite
+covers the replay timing of the browser demo and runs the same intent fixtures
+through the browser router.
 
 ## How it works
 
@@ -114,11 +120,19 @@ barge-in narrative. The Node suite covers the replay timing of the browser demo.
   already played, marks the turn interrupted, and turns what the caller is
   saying into the next turn. A backchannel such as "mm hmm" does not take the
   floor.
+- **The agent is a keyword intent router, not a model.** `voice_loop/intents.py`
+  recognises refund, reminder, order status, weather and a greeting, in that
+  order of precedence, and answers anything else with "I didn't catch that, can
+  you say it again?". Matching is on word stems, so "refunded" is a refund and
+  "unrefundable" is not. `intents.mjs` is the same table for the browser, and
+  `tests/intent-fixtures.json` is checked by both test suites so the two cannot
+  drift apart. To use a real model, replace `ScriptedAgent.respond`; the loop,
+  the turn policy and the barge-in do not care where the words come from.
 - **Layout.** `barge_in.py` is the one-command demo. `voice_loop/` is the loop,
-  the VAD, the recogniser, the synthesiser and the turn policy, the same package
-  used in the `streaming-voice-loop` repo, vendored here so this repo runs on
-  its own. `app.mjs`, `replay.mjs`, `index.html` and `style.css` are the browser
-  demo.
+  the VAD, the recogniser, the synthesiser, the turn policy and the intent
+  router, the same package used in the `streaming-voice-loop` repo, vendored
+  here so this repo runs on its own. `app.mjs`, `replay.mjs`, `intents.mjs`,
+  `index.html` and `style.css` are the browser demo.
 
 ```sh
 python3 -m voice_loop --scenario barge-in --timeline

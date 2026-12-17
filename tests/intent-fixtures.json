@@ -1,0 +1,16 @@
+[
+  {"text": "tell me about my refund please", "intent": "refund", "reply": "I can start a refund, but I need the order number before I do anything."},
+  {"text": "I want my money back", "intent": "refund", "reply": "I can start a refund, but I need the order number before I do anything."},
+  {"text": "my refunded charge never arrived", "intent": "refund", "reply": "I can start a refund, but I need the order number before I do anything."},
+  {"text": "actually just remind me tonight", "intent": "reminder", "reply": "Done. I will remind you about that this evening."},
+  {"text": "set a reminder for six", "intent": "reminder", "reply": "Done. I will remind you about that this evening."},
+  {"text": "reminders are not working", "intent": "reminder", "reply": "Done. I will remind you about that this evening."},
+  {"text": "where is my order", "intent": "order_status", "reply": "Your order shipped yesterday and is due on Friday."},
+  {"text": "can you track order A-1183", "intent": "order_status", "reply": "Your order shipped yesterday and is due on Friday."},
+  {"text": "what is the order status", "intent": "order_status", "reply": "Your order shipped yesterday and is due on Friday."},
+  {"text": "hello there.", "intent": "greeting", "reply": "Hey. What can I do for you?"},
+  {"text": "what is the weather like today", "intent": "weather", "reply": "It is clear and about twenty degrees where you are, with no rain expected today."},
+  {"text": "book a table for two", "intent": "unknown", "reply": "I didn't catch that, can you say it again?"},
+  {"text": "what time is it", "intent": "unknown", "reply": "I didn't catch that, can you say it again?"},
+  {"text": "", "intent": "unknown", "reply": "I didn't catch that, can you say it again?"}
+]
