@@ -19,3 +19,4 @@ td, #events { font-variant-numeric: tabular-nums; }
 #routed { list-style: none; padding: 0; line-height: 1.7; }
 #routed li { border-bottom: 1px solid #436457; padding: .4rem 0; }
 #routed b { color: #d2ff86; font-weight: 600; }
+.build { font-size: .85rem; letter-spacing: .04em; text-transform: uppercase; color: #799987; margin: 0; }

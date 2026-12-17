@@ -1,12 +1,16 @@
 import { createPlayback, schedule, summarize } from './replay.mjs';
 import { route } from './intents.mjs';
+import { BUILD } from './version.mjs';
 
 const status = document.querySelector('#status');
 const timeline = document.querySelector('#events');
 const results = document.querySelector('#results');
 const totals = document.querySelector('#totals');
 const routed = document.querySelector('#routed');
+const buildLabel = document.querySelector('#build');
 const scriptedCaller = 'actually just remind me tonight';
+let recognition;
+let listenTimer;
 const runButtons = [...document.querySelectorAll('[data-count]')];
 const stopButton = document.querySelector('#stop');
 const fixtureNames = ['intro', 'queued', 'late', 'followup'];
@@ -40,23 +44,52 @@ function showNote(text) {
   routed.append(row);
 }
 
-function listenOnce(signal) {
+function stopListening() {
+  clearTimeout(listenTimer);
+  listenTimer = undefined;
+  const current = recognition;
+  recognition = undefined;
+  if (current) {
+    try { current.abort(); } catch { /* already stopped */ }
+  }
+}
+
+function startListening() {
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Recognition) {
-    showNote('This browser has no speech recognition, so mic mode times the interruption without transcribing it. The routed reply above is from the scripted caller line.');
+    showNote('This browser has no speech recognition, so mic mode times the interruption without transcribing it. Chrome and Edge provide it.');
     return;
   }
-  const recognition = new Recognition();
-  recognition.lang = 'en-US';
-  recognition.interimResults = false;
-  recognition.maxAlternatives = 1;
-  recognition.onresult = event => {
-    const heard = event.results?.[0]?.[0]?.transcript?.trim();
-    if (heard) showRoute(heard, 'live mic');
+  stopListening();
+  const current = new Recognition();
+  recognition = current;
+  current.lang = 'en-US';
+  current.interimResults = true;
+  current.continuous = false;
+  current.maxAlternatives = 1;
+  current.onresult = event => {
+    const result = event.results[event.results.length - 1];
+    const heard = result[0].transcript.trim();
+    if (!heard) return;
+    if (!result.isFinal) {
+      status.textContent = `hearing: “${heard}”…`;
+      return;
+    }
+    showRoute(heard, 'live mic');
+    status.textContent = 'Heard you. The reply above is from the same router the terminal demo uses.';
   };
-  recognition.onerror = () => showNote('The browser could not transcribe that, so this run only measured the interruption.');
-  signal.addEventListener('abort', () => { try { recognition.abort(); } catch { /* already stopped */ } }, { once: true });
-  try { recognition.start(); } catch { /* permission or support */ }
+  current.onerror = event => {
+    if (event.error === 'aborted' || event.error === 'no-speech') return;
+    showNote(`speech recognition error: ${event.error}`);
+  };
+  try {
+    current.start();
+  } catch (error) {
+    showNote(`could not start speech recognition: ${error.message}`);
+    return;
+  }
+  // Keep listening past the timing run, which finishes in about two seconds.
+  listenTimer = setTimeout(stopListening, 15000);
 }
 
 function monitorMic(stream, signal, onOnset, onConfirm) {
@@ -144,7 +177,6 @@ function runReplay({ mode, fixtures, stream, signal }) {
   emit(`run started · ${mode}${stream ? ' · live mic' : ' · replay'}`);
   signal.addEventListener('abort', abort, { once: true });
   if (stream) {
-    listenOnce(signal);
     arrival('intro');
     later(350, () => arrival('queued'));
     monitorMic(stream, signal, now => emit('speech onset', { id }, now), () => {
@@ -210,6 +242,7 @@ async function run(button) {
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false },
       });
       if (signal.aborted) return;
+      startListening();
     }
     const report = {};
     const count = Number(button.dataset.count);
@@ -232,7 +265,11 @@ async function run(button) {
       totals.textContent = Object.entries(report).map(([name, { stale, runs }]) =>
         `${name}: ${stale} stale starts across ${runs} run(s)`).join(' · ');
     }
-    status.textContent = signal.aborted ? 'Stopped.' : 'Complete.';
+    status.textContent = signal.aborted
+      ? 'Stopped.'
+      : stream
+        ? 'Timing run done. Still listening: say a request and it routes above.'
+        : 'Complete.';
   } catch (error) {
     status.textContent = signal.aborted ? 'Stopped.' : error.message;
   } finally {
@@ -241,9 +278,13 @@ async function run(button) {
     stream?.getTracks().forEach(track => track.stop());
     running = undefined;
     runButtons.forEach(control => { control.disabled = false; });
-    stopButton.disabled = true;
+    stopButton.disabled = !recognition;
   }
 }
 
+buildLabel.textContent = `build: ${BUILD}`;
 runButtons.forEach(button => button.addEventListener('click', () => run(button)));
-stopButton.addEventListener('click', () => running?.abort());
+stopButton.addEventListener('click', () => {
+  stopListening();
+  running?.abort();
+});

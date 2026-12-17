@@ -74,13 +74,20 @@ interruption, and at 1,550 ms it delivers the late chunk. The scripted follow-up
 starts at 5,100 ms. The caller cue is simulated rather than played through the
 speakers.
 
-**Try live mic** runs the fixed mode with a simple sustained-volume detector.
-Grant microphone permission and speak during the first reply. What you say is
-transcribed by the browser (Chrome's speech recognition, no key) and answered by
-the same intent router the terminal demo uses, so "where is my order" gets the
-order reply and "remind me at seven" gets the reminder. A browser without speech
-recognition says so and still times the interruption. Headphones help
-reduce bot audio leaking into the microphone. Echo, music, background voices,
+**Try live mic** runs the fixed mode with a simple sustained-volume detector and
+starts speech recognition at the same time. Grant microphone permission, speak
+during the first reply, and what you said is transcribed by the browser
+(Chrome's own recognition, no key) and answered by the same intent router the
+terminal demo uses, so "where is my order" gets the order reply and "remind me
+at seven" gets the reminder. The recogniser keeps listening for 15 seconds after
+the two-second timing run finishes, because the interruption happens before you
+have finished speaking. A browser without speech recognition says so and still
+times the interruption. Headphones help reduce bot audio leaking into the
+microphone.
+
+The header shows a build marker such as `build: router-2 · 2026-12-17 18:50 IST`.
+If it does not say `router-2`, the browser is serving a cached copy: reload with
+a hard refresh. Echo, music, background voices,
 and other sustained sounds can cross the threshold. The browser processes
 microphone samples locally and releases the stream when the run ends or you
 press Stop. Replay works without microphone permission.
