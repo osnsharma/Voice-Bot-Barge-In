@@ -46,6 +46,16 @@ function showNote(text) {
   routed.append(row);
 }
 
+function withTimeout(promise, ms, message) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(message)), ms);
+    promise.then(
+      value => { clearTimeout(timer); resolve(value); },
+      error => { clearTimeout(timer); reject(error); },
+    );
+  });
+}
+
 function stopListening() {
   clearTimeout(listenTimer);
   listenTimer = undefined;
@@ -254,9 +264,13 @@ async function run(button) {
     if (signal.aborted) return;
     if (button.dataset.mic) {
       status.textContent = 'Waiting for microphone permission…';
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false },
-      });
+      stream = await withTimeout(
+        navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false },
+        }),
+        10000,
+        'the microphone permission prompt was not answered in 10 seconds',
+      );
       if (signal.aborted) return;
       startListening();
     }

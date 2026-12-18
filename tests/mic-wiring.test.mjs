@@ -58,3 +58,11 @@ test('the routed panel exists where the code writes to it', () => {
   assert.match(html, /id="routed"/);
   assert.match(app, /querySelector\('#routed'\)/);
 });
+
+test('an unanswered microphone prompt cannot hang the page', () => {
+  assert.match(app, /function withTimeout\(/);
+  const micBranch = slice('if (button.dataset.mic) {', 'startListening();');
+  assert.match(micBranch, /withTimeout\(/);
+  assert.match(micBranch, /not answered in 10 seconds/);
+  assert.match(app, /If that was the microphone, type the utterance in the box above instead/);
+});
