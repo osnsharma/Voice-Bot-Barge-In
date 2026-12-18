@@ -96,8 +96,8 @@ Three ways to see the routing, in order of how little they need: the typed box
 (browser, offline), the terminal demo (`python3 barge_in.py`, no browser at all),
 and the microphone (browser plus its speech service).
 
-The header shows a build marker such as `build: router-2 · 2026-12-17 18:50 IST`.
-If it does not say `router-2`, the browser is serving a cached copy: reload with
+The header shows a build marker such as `build: router-4 · 2026-12-18 11:15 IST`.
+If it does not say `router-4`, the browser is serving a cached copy: reload with
 a hard refresh. Echo, music, background voices,
 and other sustained sounds can cross the threshold. The browser processes
 microphone samples locally and releases the stream when the run ends or you
