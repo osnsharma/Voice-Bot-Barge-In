@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-import { FALLBACK, INTENTS, classify, replyFor, route } from '../intents.mjs';
+import { FALLBACK, INTENTS, classify, replyFor, route, routeLine } from '../intents.mjs';
 
 const fixtures = JSON.parse(
   readFileSync(new URL('./intent-fixtures.json', import.meta.url), 'utf8'),
@@ -38,4 +38,27 @@ test('stems match word starts only', () => {
 
 test('precedence follows the table', () => {
   assert.equal(classify('I need the order number for my refund'), 'refund');
+});
+
+test('the routed line names what was said, the reply and the intent', () => {
+  const { intent, reply, line } = routeLine('where is my order');
+  assert.equal(intent, 'order_status');
+  assert.equal(reply, 'Your order shipped yesterday and is due on Friday.');
+  assert.equal(
+    line,
+    'you said \u201cwhere is my order\u201d \u2192 agent says \u201cYour order shipped yesterday and is due on Friday.\u201d (intent: order_status)',
+  );
+});
+
+test('an unmatched utterance produces the fallback line', () => {
+  const { intent, line } = routeLine('book a table for two');
+  assert.equal(intent, 'unknown');
+  assert.match(line, /I didn't catch that, can you say it again\?/);
+});
+
+test('every fixture can be rendered as a line', () => {
+  for (const { text } of fixtures) {
+    const { line } = routeLine(text);
+    assert.ok(line.includes(text) || text === '', `line for ${JSON.stringify(text)}`);
+  }
 });

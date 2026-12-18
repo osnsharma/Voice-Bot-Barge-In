@@ -1,5 +1,5 @@
 import { createPlayback, schedule, summarize } from './replay.mjs';
-import { route } from './intents.mjs';
+import { routeLine } from './intents.mjs';
 import { BUILD } from './version.mjs';
 
 const status = document.querySelector('#status');
@@ -8,6 +8,8 @@ const results = document.querySelector('#results');
 const totals = document.querySelector('#totals');
 const routed = document.querySelector('#routed');
 const buildLabel = document.querySelector('#build');
+const typedForm = document.querySelector('#typed');
+const utteranceInput = document.querySelector('#utterance');
 const scriptedCaller = 'actually just remind me tonight';
 let recognition;
 let listenTimer;
@@ -30,11 +32,11 @@ function loadFixtures() {
 }
 
 function showRoute(heard, source) {
-  const { intent, reply } = route(heard);
+  const { line } = routeLine(heard);
   const row = document.createElement('li');
   const who = document.createElement('b');
   who.textContent = `${source}: `;
-  row.append(who, `you said “${heard}” → agent says “${reply}” (intent: ${intent})`);
+  row.append(who, line);
   routed.append(row);
 }
 
@@ -57,7 +59,9 @@ function stopListening() {
 function startListening() {
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Recognition) {
-    showNote('This browser has no speech recognition, so mic mode times the interruption without transcribing it. Chrome and Edge provide it.');
+    const reason = 'this browser has no speech recognition (window.SpeechRecognition and webkitSpeechRecognition are both missing)';
+    showNote(`Mic routing is off: ${reason}. Type the utterance in the box above instead.`);
+    status.textContent = `Mic routing is off: ${reason}. Type it above, or use the terminal demo.`;
     return;
   }
   stopListening();
@@ -67,6 +71,7 @@ function startListening() {
   current.interimResults = true;
   current.continuous = false;
   current.maxAlternatives = 1;
+  let heardFinal = false;
   current.onresult = event => {
     const result = event.results[event.results.length - 1];
     const heard = result[0].transcript.trim();
@@ -75,21 +80,32 @@ function startListening() {
       status.textContent = `hearing: “${heard}”…`;
       return;
     }
+    heardFinal = true;
     showRoute(heard, 'live mic');
     status.textContent = 'Heard you. The reply above is from the same router the terminal demo uses.';
   };
   current.onerror = event => {
-    if (event.error === 'aborted' || event.error === 'no-speech') return;
-    showNote(`speech recognition error: ${event.error}`);
+    if (event.error === 'aborted') return;
+    const reason = event.error === 'no-speech'
+      ? 'it heard no speech in the window it was listening for'
+      : `the browser reported ${event.error}`;
+    showNote(`Mic routing did not work: ${reason}. Type the utterance in the box above instead.`);
+    status.textContent = `Mic routing did not work: ${reason}. Type it above.`;
   };
   try {
     current.start();
   } catch (error) {
-    showNote(`could not start speech recognition: ${error.message}`);
+    showNote(`Mic routing did not work: speech recognition would not start (${error.message}). Type the utterance in the box above instead.`);
+    status.textContent = `Mic routing did not work: ${error.message}. Type it above.`;
     return;
   }
-  // Keep listening past the timing run, which finishes in about two seconds.
-  listenTimer = setTimeout(stopListening, 15000);
+  listenTimer = setTimeout(() => {
+    if (!heardFinal) {
+      showNote('Mic routing heard nothing in 12 seconds, so there was nothing to route. Type the utterance in the box above instead.');
+      status.textContent = 'Mic routing heard nothing in 12 seconds. Type it above, or use the terminal demo.';
+    }
+    stopListening();
+  }, 12000);
 }
 
 function monitorMic(stream, signal, onOnset, onConfirm) {
@@ -271,7 +287,9 @@ async function run(button) {
         ? 'Timing run done. Still listening: say a request and it routes above.'
         : 'Complete.';
   } catch (error) {
-    status.textContent = signal.aborted ? 'Stopped.' : error.message;
+    status.textContent = signal.aborted
+      ? 'Stopped.'
+      : `${error.message}. If that was the microphone, type the utterance in the box above instead.`;
   } finally {
     if (signal.aborted) status.textContent = 'Stopped.';
     controller.abort();
@@ -281,6 +299,17 @@ async function run(button) {
     stopButton.disabled = !recognition;
   }
 }
+
+typedForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const heard = utteranceInput.value.trim();
+  if (!heard) {
+    status.textContent = 'Type an utterance first, for example: where is my order';
+    return;
+  }
+  showRoute(heard, 'typed');
+  status.textContent = `Routed “${heard}” through the same router the terminal demo uses.`;
+});
 
 buildLabel.textContent = `build: ${BUILD}`;
 runButtons.forEach(button => button.addEventListener('click', () => run(button)));

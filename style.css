@@ -20,3 +20,7 @@ td, #events { font-variant-numeric: tabular-nums; }
 #routed li { border-bottom: 1px solid #436457; padding: .4rem 0; }
 #routed b { color: #d2ff86; font-weight: 600; }
 .build { font-size: .85rem; letter-spacing: .04em; text-transform: uppercase; color: #799987; margin: 0; }
+#typed { margin-bottom: .75rem; }
+#typed label { display: block; margin-bottom: .35rem; color: #cadece; }
+#typed .row { display: flex; gap: .5rem; flex-wrap: wrap; }
+#typed input { font: inherit; color: inherit; background: #10201c; border: 1px solid #799987; border-radius: .35rem; padding: .55rem .7rem; }

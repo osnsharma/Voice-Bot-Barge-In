@@ -74,16 +74,27 @@ interruption, and at 1,550 ms it delivers the late chunk. The scripted follow-up
 starts at 5,100 ms. The caller cue is simulated rather than played through the
 speakers.
 
+**Type an utterance** in the box under "What the agent heard and what it says"
+and press **Route it**. That box needs no microphone, no permission and no
+speech service: it sends the text through the same intent router the terminal
+demo uses and prints the you-said / agent-says / intent line. This is the
+fallback that always works, on any browser, offline.
+
 **Try live mic** runs the fixed mode with a simple sustained-volume detector and
 starts speech recognition at the same time. Grant microphone permission, speak
-during the first reply, and what you said is transcribed by the browser
-(Chrome's own recognition, no key) and answered by the same intent router the
-terminal demo uses, so "where is my order" gets the order reply and "remind me
-at seven" gets the reminder. The recogniser keeps listening for 15 seconds after
-the two-second timing run finishes, because the interruption happens before you
-have finished speaking. A browser without speech recognition says so and still
-times the interruption. Headphones help reduce bot audio leaking into the
-microphone.
+during the first reply, and what you said is transcribed and answered by the
+same router, so "where is my order" gets the order reply and "remind me at seven"
+gets the reminder. Mic routing depends on the browser's own speech recognition
+service (Chrome and Edge provide one; it uses the network and no API key of
+yours). If it is missing, denied, errors, or hears nothing in 12 seconds, the
+status line says which of those happened and points at the typed box. The
+recogniser keeps listening past the two-second timing run, because the
+interruption happens before you have finished speaking. Headphones help reduce
+bot audio leaking into the microphone.
+
+Three ways to see the routing, in order of how little they need: the typed box
+(browser, offline), the terminal demo (`python3 barge_in.py`, no browser at all),
+and the microphone (browser plus its speech service).
 
 The header shows a build marker such as `build: router-2 · 2026-12-17 18:50 IST`.
 If it does not say `router-2`, the browser is serving a cached copy: reload with

@@ -28,6 +28,13 @@
   <section aria-labelledby="transcript">
     <h2 id="transcript">What the agent heard and what it says</h2>
     <p>A keyword intent router answers: refund, reminder, order status, weather, greeting, and anything else gets a question back. No model, no API key.</p>
+    <form id="typed" autocomplete="off">
+      <label for="utterance">Type an utterance and route it, no microphone needed</label>
+      <div class="row">
+        <input id="utterance" name="utterance" placeholder="where is my order" size="40">
+        <button type="submit">Route it</button>
+      </div>
+    </form>
     <ul id="routed"></ul>
   </section>
   <section aria-labelledby="metrics">

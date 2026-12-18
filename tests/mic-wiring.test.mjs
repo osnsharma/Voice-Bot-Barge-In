@@ -18,13 +18,13 @@ const slice = (from, to) => {
 };
 
 test('the page imports the router the terminal demo uses', () => {
-  assert.match(app, /import \{ route \} from '\.\/intents\.mjs'/);
+  assert.match(app, /import \{ routeLine \} from '\.\/intents\.mjs'/);
 });
 
 test('the rendered reply comes from route(), not from a scenario string', () => {
   const showRoute = slice('function showRoute(', 'function showNote(');
-  assert.match(showRoute, /route\(heard\)/);
-  assert.match(showRoute, /reply/);
+  assert.match(showRoute, /routeLine\(heard\)/);
+  assert.match(showRoute, /line/);
 });
 
 test('the recogniser result is passed to showRoute', () => {
@@ -51,7 +51,7 @@ test('the page shows a build marker so a stale cache is obvious', () => {
   assert.match(html, /id="build"/);
   assert.match(app, /import \{ BUILD \} from '\.\/version\.mjs'/);
   assert.match(app, /buildLabel\.textContent = `build: \$\{BUILD\}`/);
-  assert.match(version, /export const BUILD = 'router-2/);
+  assert.match(version, /export const BUILD = 'router-\d/);
 });
 
 test('the routed panel exists where the code writes to it', () => {

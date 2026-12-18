@@ -52,3 +52,8 @@ export function replyFor(text) {
 export function route(text) {
   return { intent: classify(text), reply: replyFor(text) };
 }
+
+export function routeLine(heard) {
+  const { intent, reply } = route(heard);
+  return { intent, reply, line: `you said \u201c${heard}\u201d \u2192 agent says \u201c${reply}\u201d (intent: ${intent})` };
+}
